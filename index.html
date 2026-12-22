@@ -26,3 +26,32 @@ main{max-width:960px;margin:auto;padding:var(--s5) var(--s4) var(--s6)}
 </style></head><body>
 <header><strong>Onehome</strong><nav id="nav" aria-label="Main"></nav><label><small>Viewing as </small><select id="role" class="input" style="width:auto"></select></label></header>
 <main id="main"></main>
+<script>
+const MODS=['projects','clients','finance','hiring','sales'];
+const ROLES={'Owner':MODS,'Editor':['projects','clients'],'Finance lead':['clients','finance'],'Recruiter':['projects','hiring']};
+const CL={northwind:{n:'Northwind Coffee',who:'Priya Nair',said:'Loved the second cut. Can the logo land before the voiceover, not after? We need to sign off by Thursday.',when:'Priya Nair, today 9:42 am, email'},
+lumen:{n:'Lumen Health',who:'Arjun Rao',said:'Legal is still reading the script. You will hear from us tomorrow.',when:'Arjun Rao, yesterday 5:10 pm, chat'},
+kite:{n:'Kite Mobility',who:'Sara Thomas',said:'Can you send a revised quote with two extra reels?',when:'Sara Thomas, Friday 3:00 pm, call'}};
+/* area, client, title, waiting on, due in days, detail */
+const ITEMS=[
+['projects','northwind','Move logo ahead of voiceover','us',0,'Launch film, Meera'],
+['projects','northwind','Send final product photos','client',-1,'Launch film'],
+['projects','lumen','Approve explainer script','client',1,'Explainer series'],
+['projects','kite','Storyboard for reel 1','us',3,'Reels, Dev'],
+['clients','northwind','Confirm Thursday sign-off plan','us',0,'Reply owed to Priya'],
+['finance','northwind','Invoice NW-118, ₹1,80,000','client',-6,'Payment overdue'],
+['finance','lumen','Raise milestone 2 invoice','us',0,'₹2,40,000'],
+['hiring','northwind','Choose a motion designer','us',0,'2 finalists, needed for Northwind phase 2'],
+['hiring','lumen','Candidate test edit','us',2,'Junior editor'],
+['sales','northwind','Phase 2 proposal, ₹6,50,000','client',2,'Sent 15 Dec'],
+['sales','kite','Send revised quote','us',-1,'Two extra reels']];
+const $=s=>document.querySelector(s),cap=s=>s[0].toUpperCase()+s.slice(1);
+let role='Owner',tab='all';
+const can=m=>ROLES[role].includes(m);
+const mine=()=>ITEMS.filter(i=>can(i[0])).sort((a,b)=>a[4]-b[4]);
+const due=d=>d<0?`<small class="late">${-d} day${d<-1?'s':''} late</small>`:`<small>${d?'Due in '+d+' day'+(d>1?'s':''):'Due today'}</small>`;
+const tag=w=>`<span class="tag ${w}">Waiting on ${w=='us'?'us':'client'}</span>`;
+const empty=t=>`<div class="empty">${t}</div>`;
+const row=i=>`<div class="row"><div><strong>${i[2]}</strong><br><small>${can('clients')?`<a href="#client-${i[1]}">${CL[i[1]].n}</a>, `:CL[i[1]].n+', '}${cap(i[0])}, ${i[5]}</small></div><div style="text-align:right">${tag(i[3])}<br>${due(i[4])}</div></div>`;
+const list=(a,t)=>a.length?`<div class="card">${a.map(row).join('')}</div>`:empty(t);
+const sides=(a)=>`<div class="grid">${[['us','Waiting on us'],['client','Waiting on the client']].map(([w,h])=>`<section><h2>${h} (${a.filter(i=>i[3]==w).length})</h2>${list(a.filter(i=>i[3]==w),'Nothing here. You are clear.')}</section>`).join('')}</div>`;
