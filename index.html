@@ -55,3 +55,28 @@ const empty=t=>`<div class="empty">${t}</div>`;
 const row=i=>`<div class="row"><div><strong>${i[2]}</strong><br><small>${can('clients')?`<a href="#client-${i[1]}">${CL[i[1]].n}</a>, `:CL[i[1]].n+', '}${cap(i[0])}, ${i[5]}</small></div><div style="text-align:right">${tag(i[3])}<br>${due(i[4])}</div></div>`;
 const list=(a,t)=>a.length?`<div class="card">${a.map(row).join('')}</div>`:empty(t);
 const sides=(a)=>`<div class="grid">${[['us','Waiting on us'],['client','Waiting on the client']].map(([w,h])=>`<section><h2>${h} (${a.filter(i=>i[3]==w).length})</h2>${list(a.filter(i=>i[3]==w),'Nothing here. You are clear.')}</section>`).join('')}</div>`;
+const said=k=>`<blockquote class="said"><p>“${CL[k].said}”</p><small>${CL[k].when}</small></blockquote>`;
+function home(){const a=mine().filter(i=>i[4]<=0&&(tab=='all'||i[3]==tab));
+return `<h1>Needs attention today</h1>${can('clients')?`<div class="alert"><span>Northwind Coffee call in 10 minutes</span><a class="btn primary" href="#client-northwind">Open call brief</a></div>${said('northwind')}`:''}
+<div class="tabs" role="tablist">${[['all','Everything'],['us','On us'],['client','On client']].map(([k,l])=>`<button role="tab" aria-selected="${tab==k}" data-tab="${k}">${l}</button>`).join('')}</div>${tab=='all'?sides(a):list(a,'Nothing due today.')}`}
+function client(k){const a=mine().filter(i=>i[1]==k);
+return `<a href="#clients">All clients</a><h1>${CL[k].n}</h1><small>Contact: ${CL[k].who}${k=='northwind'?'. Call in 10 minutes.':''}</small>${said(k)}${sides(a)}
+<h2>By area</h2><div class="grid">${ROLES[role].map(m=>{const x=a.filter(i=>i[0]==m);return `<section class="card"><h2 style="margin-top:8px">${cap(m)}</h2>${x.length?x.map(i=>`<div class="row"><span>${i[2]}</span>${tag(i[3])}</div>`).join(''):'<p><small>Nothing open for this client.</small></p>'}</section>`}).join('')}</div>`}
+function area(m){const head=`<h1>${cap(m)}</h1>`;
+if(m=='clients')return head+`<div class="card">${Object.keys(CL).map(k=>`<div class="row"><div><a href="#client-${k}"><strong>${CL[k].n}</strong></a><br><small>“${CL[k].said}”</small></div><small>${mine().filter(i=>i[1]==k).length} open</small></div>`).join('')}</div>`;
+return head+`<input class="input" id="q" type="search" placeholder="Filter by title or client" aria-label="Filter"><p></p>${list(mine().filter(i=>i[0]==m),'Nothing open. New work will appear here.')}<div id="none" class="empty" hidden>No matches. Try a shorter word.</div>`}
+function system(){const sw=['bg','surface','ink','muted','us','us-soft','client','client-soft','bad','ok'];
+return `<h1>Design system</h1><h2>Colours</h2><p>Blue means us. Amber means the client. Red means late.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${sw.map(c=>`<div><div class="sw" style="background:var(--${c})"></div><small>--${c}</small></div>`).join('')}</div>
+<h2>Type scale</h2>${[[5,32,'Page title'],[4,24,'Client quote'],[3,19,'Section'],[2,15,'Body'],[1,13,'Detail']].map(([n,p,l])=>`<div style="font-size:var(--t${n})">${l}, ${p}px</div>`).join('')}
+<h2>Spacing</h2>${[4,8,12,16,24,40].map((p,i)=>`<div class="row" style="justify-content:flex-start"><small>--s${i+1} ${p}px</small><div style="width:${p}px;height:12px;background:var(--us)"></div></div>`).join('')}
+<h2>Components</h2><p><button class="btn primary">Primary button</button> <button class="btn">Button</button></p><p><input class="input" placeholder="Input" aria-label="Sample input"></p>
+<p>${tag('us')} ${tag('client')} <span class="tag">Done</span></p><h2>Card and table row</h2>${list([ITEMS[0]],'')}<h2>Tabs</h2><div class="tabs"><button aria-selected="true">Selected</button><button>Other</button></div><h2>Empty state</h2>${empty('Nothing here yet. Add the first item.')}<h2>Alert</h2><div class="alert">Call in 10 minutes</div>`}
+function render(){const h=location.hash.slice(1)||'home',k=h.startsWith('client-')&&h.slice(7),sec=k?'clients':h;
+$('#nav').innerHTML=['home',...ROLES[role],'system'].map(m=>`<a href="#${m}" ${m==sec?'aria-current="page"':''}>${m=='system'?'Design system':cap(m)}</a>`).join('');
+$('#main').innerHTML=MODS.includes(sec)&&!can(sec)?empty(`${cap(sec)} is not part of the ${role} workspace. <a href="#home">Go to Home</a>`):k&&CL[k]?client(k):MODS.includes(h)?area(h):h=='system'?system():home()}
+$('#role').innerHTML=Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('');
+$('#role').onchange=e=>{role=e.target.value;render()};
+document.onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;render()}};
+document.oninput=e=>{if(e.target.id!='q')return;const q=e.target.value.toLowerCase();let n=0;document.querySelectorAll('#main .row').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(q);n+=!r.hidden});$('#none').hidden=n>0};
+onhashchange=()=>{render();scrollTo(0,0)};render();
+</script></body></html>
