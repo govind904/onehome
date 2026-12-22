@@ -23,6 +23,7 @@ main{max-width:960px;margin:auto;padding:var(--s5) var(--s4) var(--s6)}
 .alert{display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:space-between;align-items:center;padding:var(--s3) var(--s4);border-radius:10px;background:var(--client-soft);color:var(--client);font-weight:600}
 .said{margin:var(--s3) 0;padding:var(--s4);background:var(--surface);border-left:6px solid var(--client);border-radius:0 10px 10px 0}.said p{font-size:var(--t4);line-height:1.3;margin:0 0 var(--s2)}
 .grid{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}.sw{height:56px;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:700px){header{justify-content:space-between}nav{order:3;flex-basis:100%}}
 </style></head><body>
 <header><strong>Onehome</strong><nav id="nav" aria-label="Main"></nav><label><small>Viewing as </small><select id="role" class="input" style="width:auto"></select></label></header>
 <main id="main"></main>
@@ -45,6 +46,9 @@ const ITEMS=[
 ['hiring','lumen','Candidate test edit','us',2,'Junior editor'],
 ['sales','northwind','Phase 2 proposal, ₹6,50,000','client',2,'Sent 15 Dec'],
 ['sales','kite','Send revised quote','us',-1,'Two extra reels']];
+const FACTS={northwind:{projects:'Launch film in second cut. Sign-off needed by Thu 24 Dec.',clients:'Priya Nair approves. Last contact today by email.',finance:'₹1,80,000 overdue on NW-118.',hiring:'Motion designer for phase 2: 2 finalists.',sales:'Phase 2 proposal, ₹6,50,000, sent 15 Dec.'},
+lumen:{projects:'Explainer series: script with their legal team.',clients:'Arjun Rao. Promised a reply today.',finance:'Milestone 2, ₹2,40,000, not yet invoiced.',hiring:'Junior editor test edit under way.',sales:'No open proposal.'},
+kite:{projects:'Reels: storyboard in progress.',clients:'Sara Thomas. Last contact Friday by call.',finance:'Nothing outstanding.',hiring:'No open role.',sales:'Revised quote owed, two extra reels.'}};
 const $=s=>document.querySelector(s),cap=s=>s[0].toUpperCase()+s.slice(1);
 let role='Owner',tab='all';
 const can=m=>ROLES[role].includes(m);
@@ -61,7 +65,7 @@ return `<h1>Needs attention today</h1>${can('clients')?`<div class="alert"><span
 <div class="tabs" role="tablist">${[['all','Everything'],['us','On us'],['client','On client']].map(([k,l])=>`<button role="tab" aria-selected="${tab==k}" data-tab="${k}">${l}</button>`).join('')}</div>${tab=='all'?sides(a):list(a,'Nothing due today.')}`}
 function client(k){const a=mine().filter(i=>i[1]==k);
 return `<a href="#clients">All clients</a><h1>${CL[k].n}</h1><small>Contact: ${CL[k].who}${k=='northwind'?'. Call in 10 minutes.':''}</small>${said(k)}${sides(a)}
-<h2>By area</h2><div class="grid">${ROLES[role].map(m=>{const x=a.filter(i=>i[0]==m);return `<section class="card"><h2 style="margin-top:8px">${cap(m)}</h2>${x.length?x.map(i=>`<div class="row"><span>${i[2]}</span>${tag(i[3])}</div>`).join(''):'<p><small>Nothing open for this client.</small></p>'}</section>`}).join('')}</div>`}
+<h2>By area</h2><div class="grid">${ROLES[role].map(m=>{const x=a.filter(i=>i[0]==m);return `<section class="card"><h2 style="margin-top:8px">${cap(m)}</h2><p>${FACTS[k][m]}</p>${x.length?x.map(i=>`<div class="row"><span>${i[2]}</span>${tag(i[3])}</div>`).join(''):'<p><small>No open items.</small></p>'}</section>`}).join('')}</div>`}
 function area(m){const head=`<h1>${cap(m)}</h1>`;
 if(m=='clients')return head+`<div class="card">${Object.keys(CL).map(k=>`<div class="row"><div><a href="#client-${k}"><strong>${CL[k].n}</strong></a><br><small>“${CL[k].said}”</small></div><small>${mine().filter(i=>i[1]==k).length} open</small></div>`).join('')}</div>`;
 return head+`<input class="input" id="q" type="search" placeholder="Filter by title or client" aria-label="Filter"><p></p>${list(mine().filter(i=>i[0]==m),'Nothing open. New work will appear here.')}<div id="none" class="empty" hidden>No matches. Try a shorter word.</div>`}
@@ -70,7 +74,7 @@ return `<h1>Design system</h1><h2>Colours</h2><p>Blue means us. Amber means the 
 <h2>Type scale</h2>${[[5,32,'Page title'],[4,24,'Client quote'],[3,19,'Section'],[2,15,'Body'],[1,13,'Detail']].map(([n,p,l])=>`<div style="font-size:var(--t${n})">${l}, ${p}px</div>`).join('')}
 <h2>Spacing</h2>${[4,8,12,16,24,40].map((p,i)=>`<div class="row" style="justify-content:flex-start"><small>--s${i+1} ${p}px</small><div style="width:${p}px;height:12px;background:var(--us)"></div></div>`).join('')}
 <h2>Components</h2><p><button class="btn primary">Primary button</button> <button class="btn">Button</button></p><p><input class="input" placeholder="Input" aria-label="Sample input"></p>
-<p>${tag('us')} ${tag('client')} <span class="tag">Done</span></p><h2>Card and table row</h2>${list([ITEMS[0]],'')}<h2>Tabs</h2><div class="tabs"><button aria-selected="true">Selected</button><button>Other</button></div><h2>Empty state</h2>${empty('Nothing here yet. Add the first item.')}<h2>Alert</h2><div class="alert">Call in 10 minutes</div>`}
+<p>${tag('us')} ${tag('client')} <span class="tag">Done</span></p><h2>Client quote</h2>${said('northwind')}<h2>Card and table row</h2>${list([ITEMS[0]],'')}<h2>Tabs</h2><div class="tabs"><button aria-selected="true">Selected</button><button>Other</button></div><h2>Empty state</h2>${empty('Nothing here yet. Add the first item.')}<h2>Alert</h2><div class="alert">Call in 10 minutes</div>`}
 function render(){const h=location.hash.slice(1)||'home',k=h.startsWith('client-')&&h.slice(7),sec=k?'clients':h;
 $('#nav').innerHTML=['home',...ROLES[role],'system'].map(m=>`<a href="#${m}" ${m==sec?'aria-current="page"':''}>${m=='system'?'Design system':cap(m)}</a>`).join('');
 $('#main').innerHTML=MODS.includes(sec)&&!can(sec)?empty(`${cap(sec)} is not part of the ${role} workspace. <a href="#home">Go to Home</a>`):k&&CL[k]?client(k):MODS.includes(h)?area(h):h=='system'?system():home()}
